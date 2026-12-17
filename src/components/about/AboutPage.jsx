@@ -82,6 +82,35 @@ export default function AboutPage({ onExploreMeetup }) {
         </div>
       </section>
 
+      {/* Kerman & Banu Hayati Story */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#4A622E] text-white rounded-3xl p-8 sm:p-12 shadow-md relative overflow-hidden">
+          <div className="relative z-10 space-y-4 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold">
+              <MapPin size={13} />
+              <span>ریشه‌ها در کرمان</span>
+            </div>
+            
+            <h2 className="text-2xl sm:text-3xl font-bold">
+              {aboutContent.kermanStory.title}
+            </h2>
+
+            <p className="text-xs sm:text-sm text-olive-50 leading-loose font-light">
+              {aboutContent.kermanStory.desc}
+            </p>
+
+            <div className="pt-4">
+              <button
+                onClick={onExploreMeetup}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-olive-900 font-semibold text-xs hover:bg-olive-50 transition-colors shadow-sm"
+              >
+                <span>مشاهده مشخصات دورهمی پیش‌رو</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Team band — olive identity strip */}
       {aboutContent.team?.members?.length > 0 && (
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -179,35 +208,6 @@ export default function AboutPage({ onExploreMeetup }) {
           </div>
         </section>
       )}
-
-      {/* Kerman & Banu Hayati Story */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#4A622E] text-white rounded-3xl p-8 sm:p-12 shadow-md relative overflow-hidden">
-          <div className="relative z-10 space-y-4 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold">
-              <MapPin size={13} />
-              <span>ریشه‌ها در کرمان</span>
-            </div>
-            
-            <h2 className="text-2xl sm:text-3xl font-bold">
-              {aboutContent.kermanStory.title}
-            </h2>
-
-            <p className="text-xs sm:text-sm text-olive-50 leading-loose font-light">
-              {aboutContent.kermanStory.desc}
-            </p>
-
-            <div className="pt-4">
-              <button
-                onClick={onExploreMeetup}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-olive-900 font-semibold text-xs hover:bg-olive-50 transition-colors shadow-sm"
-              >
-                <span>مشاهده مشخصات دورهمی پیش‌رو</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
 
     </div>
   );

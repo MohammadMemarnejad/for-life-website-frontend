@@ -166,13 +166,21 @@ function cloneDraft(raw) {
     aboutContent: source.aboutContent
       ? structuredClone({
           ...source.aboutContent,
-          team: {
-            title: source.aboutContent.team?.title || 'تیم دمی برای زیستن',
-            subtitle: source.aboutContent.team?.subtitle || '',
-            members: Array.isArray(source.aboutContent.team?.members)
-              ? source.aboutContent.team.members
-              : [],
-          },
+          team: source.aboutContent.team
+            ? {
+                title: source.aboutContent.team.title || 'تیم دمی برای زیستن',
+                subtitle: source.aboutContent.team.subtitle || '',
+                members: Array.isArray(source.aboutContent.team.members)
+                  ? source.aboutContent.team.members
+                  : [],
+              }
+            : structuredClone(
+                contentSeed.aboutContent?.team || {
+                  title: 'تیم دمی برای زیستن',
+                  subtitle: '',
+                  members: [],
+                }
+              ),
         })
       : {
           heroTitle: '',
@@ -270,6 +278,20 @@ function ImageField({ label, value, onChange, token, onUploaded, onRelease }) {
             disabled={busy}
           />
         </label>
+        {value && (
+          <button
+            type="button"
+            onClick={() => {
+              onRelease?.(value);
+              onChange('');
+            }}
+            disabled={busy}
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 disabled:opacity-40"
+          >
+            <Trash2 size={13} />
+            حذف عکس
+          </button>
+        )}
       </div>
       <p className="text-[11px] text-[#8C9681]">عکس پیش از ذخیره کوچک می‌شود تا فضای هاست کم بماند.</p>
       {error && <p className="text-xs text-red-700">{error}</p>}
@@ -641,6 +663,19 @@ function TeamTab({ draft, setDraft, token, onUploaded, onRelease }) {
     });
   };
 
+  const moveTeamMember = (index, delta) => {
+    setDraft((prev) => {
+      const current = normalizeTeamMembers(prev.aboutContent.team?.members);
+      return {
+        ...prev,
+        aboutContent: {
+          ...prev.aboutContent,
+          team: buildTeam(prev, reorder(current, index, delta)),
+        },
+      };
+    });
+  };
+
   return (
     <section className="bg-white border border-[#E7E3D8] rounded-3xl p-5 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
@@ -686,14 +721,34 @@ function TeamTab({ draft, setDraft, token, onUploaded, onRelease }) {
         >
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-bold text-olive-800">کارت عضو {index + 1}</p>
-            <button
-              type="button"
-              onClick={() => removeTeamMember(index)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100"
-            >
-              <Trash2 size={13} />
-              حذف
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => moveTeamMember(index, -1)}
+                disabled={index === 0}
+                aria-label="بالا"
+                className="p-1.5 rounded-full hover:bg-white disabled:opacity-30"
+              >
+                <ChevronUp size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => moveTeamMember(index, 1)}
+                disabled={index === members.length - 1}
+                aria-label="پایین"
+                className="p-1.5 rounded-full hover:bg-white disabled:opacity-30"
+              >
+                <ChevronDown size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => removeTeamMember(index)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100"
+              >
+                <Trash2 size={13} />
+                حذف
+              </button>
+            </div>
           </div>
           <ImageField
             label="عکس عضو"
