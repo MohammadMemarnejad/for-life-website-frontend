@@ -282,7 +282,7 @@ export default function MinimalMusicPlayer() {
           {/* Track Title and Mood Tag */}
           <div className="flex items-center gap-2">
             <span className="text-xs sm:text-[13px] font-medium text-navy-800 whitespace-nowrap">
-              {isPlaying ? 'نوای موسیقی در حال پخش' : 'نوای دل‌نشین موسیقی'}
+              {isPlaying ? 'موسیقی بی کلام در حال پخش' : 'موسیقی بی کلام '}
             </span>
           </div>
 

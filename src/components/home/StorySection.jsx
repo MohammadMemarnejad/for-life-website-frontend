@@ -115,11 +115,11 @@ export default function StorySection({ onReadFullStory, onNavigate, slides, stor
               <p className="mt-4 text-sm sm:text-[15px] leading-8 text-[#3d3d3d] font-normal">
                 {text}
               </p>
-              <div className="mt-6 flex justify-end">
+              <div className="mt-6 flex justify-start">
                 <button
                   type="button"
                   onClick={onReadFullStory}
-                  className="inline-flex items-center rounded-full bg-[#6f8f38] hover:bg-[#5f7d2e] text-white text-sm font-medium px-5 py-2 shadow-sm transition-colors"
+                  className="inline-flex items- rounded-full bg-[#6f8f38] hover:bg-[#5f7d2e] text-white text-sm font-medium px-5 py-2 shadow-sm transition-colors"
                 >
                   {buttonLabel}
                 </button>
