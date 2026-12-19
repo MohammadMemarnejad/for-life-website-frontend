@@ -15,10 +15,7 @@ USER = os.environ.get("FTP_USER", "")
 PASS = os.environ.get("FTP_PASS", "")
 REMOTE_ROOT = "/for-life"
 REMOTE_CONTENT = f"{REMOTE_ROOT}/storage/content.json"
-SCRIPT_URL = (
-    "https://script.google.com/macros/s/"
-    "AKfycbw7OO3Ja5wV0lMHCHo6xDwOroqXmHBO3wvZ3jhVVaokGfDlT6M1SDz-1UrIyOn6iGDWCQ/exec"
-)
+SCRIPT_URL = "https://damizistan.mohammad-memarnejad.workers.dev/"
 LOCAL_CONTENT = Path(__file__).resolve().parents[1] / "deploy-package" / "storage" / "content.json"
 
 

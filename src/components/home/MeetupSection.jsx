@@ -6,6 +6,7 @@ export default function MeetupSection() {
   const { upcomingEvent, siteConfig } = useContent();
   const [interestSubmitted, setInterestSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     contact: '',
@@ -15,7 +16,8 @@ export default function MeetupSection() {
     e.preventDefault();
     if (!formData.name || !formData.contact) return;
 
-    setIsSubmitting(true);
+       setIsSubmitting(true);
+    setSubmitError('');
 
     const payload = {
       name: formData.name.trim(),
@@ -35,33 +37,39 @@ export default function MeetupSection() {
       // LocalStorage fallback
     }
 
-    // 2. Send to Google Sheets Apps Script Webhook if configured
-    // Must be /macros/.../exec — not a docs.google.com spreadsheet edit link
-    const webhookUrl = siteConfig.googleSheetScriptUrl || '';
-    const isAppsScript =
-      webhookUrl.startsWith('https://script.google.com/macros/') &&
-      webhookUrl.includes('/exec');
+    // 2. Send to Cloudflare Worker webhook (which forwards to Google Sheets + Telegram)
+    const webhookUrl = (siteConfig.googleSheetScriptUrl || '').trim();
+    const isValidHttpsUrl = webhookUrl.startsWith('https://');
 
-    if (isAppsScript) {
-      try {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8',
-          },
-          body: JSON.stringify(payload),
-        });
-      } catch (err) {
-        console.error('Submission to Google Sheets error:', err);
-      }
-    } else {
-      console.error('Invalid googleSheetScriptUrl; expected Apps Script /exec URL');
-      await new Promise((resolve) => setTimeout(resolve, 400));
+    if (!isValidHttpsUrl) {
+      console.error('Invalid webhook URL; expected https:// URL');
+      setSubmitError('آدرس سرویس ثبت‌نام تنظیم نشده است.');
+      setIsSubmitting(false);
+      return;
     }
 
-    setIsSubmitting(false);
-    setInterestSubmitted(true);
+    try {
+      const res = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+
+      setFormData({ name: '', contact: '' });
+      setInterestSubmitted(true);
+    } catch (err) {
+      console.error('Submission error:', err);
+      setSubmitError('ثبت اطلاعات با خطا مواجه شد. لطفاً دوباره تلاش کنید.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -201,6 +209,11 @@ export default function MeetupSection() {
                   </div>
                 </div>
 
+                {submitError && (
+                  <p className="mt-4 text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2 text-center">
+                    {submitError}
+                  </p>
+                )}
                 <div className="flex-1 flex items-center">
                   <button
                     type="submit"

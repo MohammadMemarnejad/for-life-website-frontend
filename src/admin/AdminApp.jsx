@@ -1430,11 +1430,11 @@ export default function AdminApp() {
             />
             <div className="sm:col-span-2">
               <Field
-                label="وب‌هوک گوگل شیت (Apps Script)"
+                label="وب‌هوک فرم ثبت‌نام (کلودفلر ورکر)"
                 value={draft.siteConfig.googleSheetScriptUrl || ''}
                 onChange={(v) => patchSite('googleSheetScriptUrl', v)}
                 dir="ltr"
-                hint="باید لینک /exec اسکریپت باشد، نه لینک باز کردن شیت."
+                hint="آدرس https ورکر کلودفلر که اطلاعات را به گوگل شیت و تلگرام می‌فرستد."
               />
             </div>
             <div className="sm:col-span-2">
