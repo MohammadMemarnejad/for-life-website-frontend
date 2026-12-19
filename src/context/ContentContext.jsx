@@ -31,6 +31,11 @@ function normalizeEvent(event, index = 0) {
     location: event?.location || '',
     note: event?.note || '',
     status: event?.status || 'open',
+    bgImage: event?.bgImage || '',
+    bgOpacity:
+      event?.bgOpacity !== undefined && event?.bgOpacity !== null && !Number.isNaN(Number(event.bgOpacity))
+        ? Math.max(0, Math.min(100, Math.round(Number(event.bgOpacity))))
+        : 25,
   };
 }
 

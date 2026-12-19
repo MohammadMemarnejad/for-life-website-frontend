@@ -93,10 +93,22 @@ export default function MeetupSection() {
         </div>
 
         {/* Meetup Showcase Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
           {/* Green Event Details Card - Matching right side of form.jpg */}
-          <div className="lg:col-span-6 bg-[#4A622E] text-white rounded-3xl p-8 sm:p-10 shadow-lg relative overflow-hidden flex flex-col justify-between min-h-[460px]">
+          <div className="lg:col-span-6 h-full bg-[#4A622E] text-white rounded-3xl p-8 sm:p-10 shadow-lg relative overflow-hidden flex flex-col justify-between min-h-[460px]">
+            {/* Optional customizable background image */}
+            {upcomingEvent.bgImage && (
+              <img
+                src={upcomingEvent.bgImage}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                style={{
+                  opacity: Math.max(0, Math.min(100, Number(upcomingEvent.bgOpacity ?? 25))) / 100,
+                }}
+              />
+            )}
             {/* Top Pattern Texture */}
             <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-5 pointer-events-none"></div>
 
@@ -142,14 +154,14 @@ export default function MeetupSection() {
             </div>
 
             {/* Bottom Note Container */}
-            <div className="relative z-10 mt-8 p-4 rounded-2xl bg-black/20 border border-white/10 text-xs sm:text-sm text-olive-50 leading-relaxed font-light">
+            <div className="relative z-10 mt-8 p-4 rounded-2xl bg-black/55 border border-white/10 text-xs sm:text-sm text-olive-50 leading-relaxed font-light">
               {upcomingEvent.note}
             </div>
 
           </div>
 
           {/* Left Column: Hospitality & Registration Readiness Info */}
-          <div className="lg:col-span-6 bg-white/80 rounded-3xl border border-[#E7E3D8] p-8 sm:p-10 shadow-sm flex flex-col min-h-[460px]">
+          <div className="lg:col-span-6 h-full bg-white/80 rounded-3xl border border-[#E7E3D8] p-8 sm:p-10 shadow-sm flex flex-col min-h-[460px]">
             <div className="flex items-center justify-between mb-6">
               <h4 className="text-xl font-bold text-[#222D42]">
                 حضور در این دورهمی
@@ -167,7 +179,7 @@ export default function MeetupSection() {
                     مشتاقانه منتظر دیدارتان در {upcomingEvent.location} هستیم!
                   </h5>
                   <p className="text-xs text-olive-800 leading-relaxed">
-                    حضور شما با موفقیت ثبت شد. پنج‌شنبه با یک استکان چای گرم پذیرای شما خواهیم بود.
+                    حضور شما با موفقیت ثبت شد. {upcomingEvent.date} با یک فنجان شعر پذیرای شما خواهیم بود.
                   </p>
                   <button
                     onClick={() => setInterestSubmitted(false)}
@@ -236,9 +248,9 @@ export default function MeetupSection() {
               </form>
             )}
 
-            <div className="mt-6 pt-4 border-t border-[#E7E3D8]/60 text-xs text-[#8C9681]">
+            {/* <div className="mt-6 pt-4 border-t border-[#E7E3D8]/60 text-xs text-[#8C9681]">
               <span>همراه داشتن کتاب یا شعر دلخواه آزاد است</span>
-            </div>
+            </div> */}
           </div>
 
         </div>

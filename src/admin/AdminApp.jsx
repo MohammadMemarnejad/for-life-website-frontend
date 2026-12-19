@@ -359,7 +359,7 @@ function AuthForm({ mode, onDone }) {
   );
 }
 
-function EventTab({ draft, setDraft }) {
+function EventTab({ draft, setDraft, token, onUploaded, onRelease }) {
   const section = draft.meetupSection || { heading: '', subheading: '', categoryBadge: '' };
   const events = draft.upcomingEvents || [];
 
@@ -393,6 +393,8 @@ function EventTab({ draft, setDraft }) {
           location: prev.siteConfig?.city || '',
           note: '',
           status: 'open',
+          bgImage: '',
+          bgOpacity: 25,
         },
       ],
     }));
@@ -499,6 +501,53 @@ function EventTab({ draft, setDraft }) {
             onChange={(v) => patchEvent(index, { note: v })}
             textarea
           />
+          <div className="pt-3 border-t border-[#E7E3D8] grid sm:grid-cols-2 gap-4 items-start">
+            <ImageField
+              label="عکس پس‌زمینه کارت سبز"
+              value={ev.bgImage || ''}
+              onChange={(url) => patchEvent(index, { bgImage: url })}
+              token={token}
+              onUploaded={onUploaded}
+              onRelease={onRelease}
+            />
+            <div className="space-y-3">
+              <label className="block space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-navy-800">
+                  <span>شفافیت عکس پس‌زمینه (Opacity)</span>
+                  <span className="text-olive-700 font-bold" dir="ltr">
+                    {ev.bgOpacity ?? 25}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={ev.bgOpacity ?? 25}
+                  onChange={(e) => patchEvent(index, { bgOpacity: Number(e.target.value) })}
+                  className="w-full accent-[#4A622E] cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] text-[#8C9681]">
+                  <span>۰٪ (مخفی)</span>
+                  <span>۱۰۰٪ (کامل)</span>
+                </div>
+              </label>
+              <div className="relative h-20 rounded-2xl bg-[#4A622E] overflow-hidden border border-[#E7E3D8] flex items-center justify-center px-3">
+                {ev.bgImage && (
+                  <img
+                    src={ev.bgImage}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                    style={{ opacity: Math.max(0, Math.min(100, Number(ev.bgOpacity ?? 25))) / 100 }}
+                  />
+                )}
+                <span className="relative z-10 text-xs font-semibold text-white truncate">
+                  پیش‌نمایش خوانایی: {ev.title || 'دورهمی'}
+                </span>
+              </div>
+            </div>
+          </div>
         </article>
       ))}
       {events.length === 0 && (
@@ -1480,7 +1529,15 @@ export default function AdminApp() {
           </section>
         )}
 
-        {tab === 'event' && <EventTab draft={draft} setDraft={setDraft} />}
+        {tab === 'event' && (
+          <EventTab
+            draft={draft}
+            setDraft={setDraft}
+            token={token}
+            onUploaded={markUploaded}
+            onRelease={releaseUpload}
+          />
+        )}
         {tab === 'story' && <AboutTab draft={draft} setDraft={setDraft} />}
         {tab === 'team' && (
           <TeamTab

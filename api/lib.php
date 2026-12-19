@@ -333,6 +333,8 @@ function sanitize_upcoming_events(array $input): array
             'location' => clip_text($event['location'] ?? '', 160),
             'note' => clip_text($event['note'] ?? '', 500),
             'status' => sanitize_status($event['status'] ?? 'open'),
+            'bgImage' => safe_url($event['bgImage'] ?? ''),
+            'bgOpacity' => max(0, min(100, (int) ($event['bgOpacity'] ?? 25))),
         ];
     }
     return $events;
@@ -504,6 +506,8 @@ function sanitize_content(array $input): array
             'location' => $primary['location'],
             'note' => $primary['note'],
             'status' => $primary['status'],
+            'bgImage' => $primary['bgImage'],
+            'bgOpacity' => $primary['bgOpacity'],
         ],
         'features' => $features,
         'meetupAlbums' => $albums,

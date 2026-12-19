@@ -12,6 +12,11 @@ export default defineConfig({
         target: 'https://damizistan.ir',
         changeOrigin: true,
         secure: true,
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyReq) => {
+            proxyReq.setHeader('Origin', 'https://damizistan.ir');
+          });
+        },
       },
       '/uploads': {
         target: 'https://damizistan.ir',
