@@ -523,6 +523,7 @@ function sanitize_content(array $input): array
             'kermanStory' => [
                 'title' => clip_text($kerman['title'] ?? '', 160),
                 'desc' => clip_text($kerman['desc'] ?? '', 800),
+                'image' => safe_url($kerman['image'] ?? ''),
             ],
             'team' => $team,
         ],

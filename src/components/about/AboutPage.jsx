@@ -85,28 +85,53 @@ export default function AboutPage({ onExploreMeetup }) {
       {/* Kerman & Banu Hayati Story */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-[#4A622E] text-white rounded-3xl p-8 sm:p-12 shadow-md relative overflow-hidden">
-          <div className="relative z-10 space-y-4 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold">
-              <MapPin size={13} />
-              <span>ریشه‌ها در کرمان</span>
-            </div>
-            
-            <h2 className="text-2xl sm:text-3xl font-bold">
-              {aboutContent.kermanStory.title}
-            </h2>
+          <div
+            className={`relative z-10 ${
+              aboutContent.kermanStory.image
+                ? 'grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center'
+                : ''
+            }`}
+          >
+            <div
+              className={`space-y-4 ${
+                aboutContent.kermanStory.image ? 'md:col-span-7' : 'max-w-2xl'
+              }`}
+            >
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold">
+                <MapPin size={13} />
+                <span>ریشه‌ها در کرمان</span>
+              </div>
+              
+              <h2 className="text-2xl sm:text-3xl font-bold">
+                {aboutContent.kermanStory.title}
+              </h2>
 
-            <p className="text-xs sm:text-sm text-olive-50 leading-loose font-light">
-              {aboutContent.kermanStory.desc}
-            </p>
+              <p className="text-xs sm:text-sm text-olive-50 leading-loose font-light">
+                {aboutContent.kermanStory.desc}
+              </p>
 
-            <div className="pt-4">
-              <button
-                onClick={onExploreMeetup}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-olive-900 font-semibold text-xs hover:bg-olive-50 transition-colors shadow-sm"
-              >
-                <span>مشاهده مشخصات دورهمی پیش‌رو</span>
-              </button>
+              <div className="pt-4">
+                <button
+                  onClick={onExploreMeetup}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-olive-900 font-semibold text-xs hover:bg-olive-50 transition-colors shadow-sm"
+                >
+                  <span>مشاهده مشخصات دورهمی پیش‌رو</span>
+                </button>
+              </div>
             </div>
+
+            {aboutContent.kermanStory.image && (
+              <div className="md:col-span-5">
+                <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden border border-white/20 bg-white/10 shadow-sm">
+                  <img
+                    src={aboutContent.kermanStory.image}
+                    alt={aboutContent.kermanStory.title || ''}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

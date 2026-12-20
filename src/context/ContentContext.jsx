@@ -94,6 +94,10 @@ export function mergeContent(apiContent) {
     kermanStory: {
       ...fallbackAbout.kermanStory,
       ...(aboutRaw.kermanStory || {}),
+      image:
+        typeof aboutRaw.kermanStory?.image === 'string'
+          ? aboutRaw.kermanStory.image
+          : fallbackAbout.kermanStory?.image || '',
     },
     team: {
       title: aboutRaw.team?.title || fallbackAbout.team?.title || 'تیم دمی برای زیستن',

@@ -29,7 +29,7 @@ export const aboutContent = seed.aboutContent || {
   heroSubtitle: '',
   philosophy: { title: '', p1: '', p2: '' },
   values: [],
-  kermanStory: { title: '', desc: '' },
+  kermanStory: { title: '', desc: '', image: '' },
   team: {
     title: 'تیم دمی برای زیستن',
     subtitle: '',

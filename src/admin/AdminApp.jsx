@@ -187,7 +187,7 @@ function cloneDraft(raw) {
           heroSubtitle: '',
           philosophy: { title: '', p1: '', p2: '' },
           values: [],
-          kermanStory: { title: '', desc: '' },
+          kermanStory: { title: '', desc: '', image: '' },
           team: {
             title: 'تیم دمی برای زیستن',
             subtitle: '',
@@ -580,7 +580,7 @@ function normalizeTeamMembers(list) {
   }));
 }
 
-function AboutTab({ draft, setDraft }) {
+function AboutTab({ draft, setDraft, token, onUploaded, onRelease }) {
   const about = draft.aboutContent || {};
 
   const patchAbout = (key, val) => {
@@ -632,8 +632,18 @@ function AboutTab({ draft, setDraft }) {
           <Field label="شرح" value={val.desc} onChange={(v) => patchValue(index, 'desc', v)} />
         </div>
       ))}
-      <Field label="عنوان کرمان" value={about.kermanStory?.title} onChange={(v) => patchKerman('title', v)} />
-      <Field label="متن کرمان" value={about.kermanStory?.desc} onChange={(v) => patchKerman('desc', v)} textarea />
+      <div className="pt-3 border-t border-[#E7E3D8] space-y-4">
+        <Field label="عنوان کرمان" value={about.kermanStory?.title} onChange={(v) => patchKerman('title', v)} />
+        <Field label="متن کرمان" value={about.kermanStory?.desc} onChange={(v) => patchKerman('desc', v)} textarea />
+        <ImageField
+          label="عکس باکس کرمان (سمت چپ)"
+          value={about.kermanStory?.image || ''}
+          token={token}
+          onUploaded={onUploaded}
+          onRelease={onRelease}
+          onChange={(v) => patchKerman('image', v)}
+        />
+      </div>
     </section>
   );
 }
@@ -1538,7 +1548,15 @@ export default function AdminApp() {
             onRelease={releaseUpload}
           />
         )}
-        {tab === 'story' && <AboutTab draft={draft} setDraft={setDraft} />}
+        {tab === 'story' && (
+          <AboutTab
+            draft={draft}
+            setDraft={setDraft}
+            token={token}
+            onUploaded={markUploaded}
+            onRelease={releaseUpload}
+          />
+        )}
         {tab === 'team' && (
           <TeamTab
             draft={draft}
