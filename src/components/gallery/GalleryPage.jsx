@@ -5,7 +5,12 @@ import {
 } from 'lucide-react';
 import { useContent } from '../../context/ContentContext';
 
-export default function GalleryPage({ selectedPhoto, setSelectedPhoto }) {
+export default function GalleryPage({
+  selectedPhoto,
+  setSelectedPhoto,
+  selectedAlbumId,
+  setSelectedAlbumId,
+}) {
   const { meetupAlbums, galleryItems } = useContent();
   // State for selected meetup album (null = show all albums)
   const [selectedAlbum, setSelectedAlbum] = useState(null);
@@ -30,14 +35,27 @@ export default function GalleryPage({ selectedPhoto, setSelectedPhoto }) {
     }
   }, [selectedPhoto]);
 
+  // Handle selectedAlbumId prop if navigated from story slider
+  useEffect(() => {
+    if (!selectedAlbumId) return;
+    const targetAlbum = meetupAlbums.find((album) => album.id === selectedAlbumId);
+    if (targetAlbum) {
+      setSelectedAlbum(targetAlbum);
+      setViewMode('albums');
+      setLightboxIndex(null);
+    }
+  }, [selectedAlbumId, meetupAlbums]);
+
   const handleOpenAlbum = (album) => {
     setSelectedAlbum(album);
+    if (setSelectedAlbumId) setSelectedAlbumId(album.id);
     window.scrollTo({ top: 180, behavior: 'smooth' });
   };
 
   const handleBackToAlbums = () => {
     setSelectedAlbum(null);
     if (setSelectedPhoto) setSelectedPhoto(null);
+    if (setSelectedAlbumId) setSelectedAlbumId(null);
   };
 
   const openLightbox = (photos, index) => {
@@ -201,7 +219,10 @@ export default function GalleryPage({ selectedPhoto, setSelectedPhoto }) {
                   value={selectedAlbum.id}
                   onChange={(e) => {
                     const found = meetupAlbums.find((a) => a.id === e.target.value);
-                    if (found) setSelectedAlbum(found);
+                    if (found) {
+                      setSelectedAlbum(found);
+                      if (setSelectedAlbumId) setSelectedAlbumId(found.id);
+                    }
                   }}
                   className="px-3 py-2 rounded-xl border border-[#E7E3D8] bg-[#FAF7F0] text-xs sm:text-sm text-navy-800 focus:outline-none focus:border-olive-600 cursor-pointer"
                 >

@@ -147,6 +147,9 @@ function safe_link($value): string
     if (preg_match('#^(home|about|meetup|gallery)$#', $url)) {
         return $url;
     }
+    if (preg_match('#^gallery:[a-zA-Z0-9_-]{1,48}$#', $url)) {
+        return $url;
+    }
     return '';
 }
 
@@ -534,7 +537,7 @@ function sanitize_content(array $input): array
 function sanitize_story_slides($slides): array
 {
     $clean = [];
-    foreach (array_slice(is_array($slides) ? $slides : [], 0, 16) as $i => $slide) {
+    foreach (array_slice(is_array($slides) ? $slides : [], 0, 20) as $i => $slide) {
         if (!is_array($slide)) {
             continue;
         }
@@ -543,6 +546,7 @@ function sanitize_story_slides($slides): array
             'label' => clip_text($slide['label'] ?? '', 40),
             'image' => safe_url($slide['image'] ?? ''),
             'href' => safe_link($slide['href'] ?? ''),
+            'enabled' => array_key_exists('enabled', $slide) ? (bool) $slide['enabled'] : true,
         ];
     }
     return $clean;

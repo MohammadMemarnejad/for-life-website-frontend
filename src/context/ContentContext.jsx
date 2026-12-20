@@ -108,8 +108,17 @@ export function mergeContent(apiContent) {
     },
   };
 
-  const storySlides =
-    hasApi && Array.isArray(apiContent.storySlides) ? apiContent.storySlides : fallbackSlides;
+  const storySlides = (
+    hasApi && Array.isArray(apiContent.storySlides) ? apiContent.storySlides : fallbackSlides
+  )
+    .filter((slide) => slide && typeof slide === 'object')
+    .map((slide, index) => ({
+      id: slide.id || `slide-${index + 1}`,
+      label: slide.label || '',
+      image: slide.image || '',
+      href: slide.href || '',
+      enabled: slide.enabled !== false,
+    }));
 
   const tracks =
     hasApi && Array.isArray(apiContent.tracks) && apiContent.tracks.length

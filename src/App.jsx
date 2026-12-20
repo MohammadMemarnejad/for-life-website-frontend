@@ -14,13 +14,24 @@ import AuthModal from './components/auth/AuthModal';
 export default function App() {
   const [currentView, setCurrentView] = useState('home');
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [selectedAlbumId, setSelectedAlbumId] = useState(null);
 
   const handleNavigate = (view) => {
+    if (typeof view === 'string' && view.startsWith('gallery:')) {
+      setSelectedPhoto(null);
+      setSelectedAlbumId(view.slice('gallery:'.length) || null);
+      setCurrentView('gallery');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setSelectedAlbumId(null);
+    if (view === 'gallery') setSelectedPhoto(null);
     setCurrentView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectPhotoFromSlider = (photo) => {
+    setSelectedAlbumId(null);
     setSelectedPhoto(photo);
     setCurrentView('gallery');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -76,6 +87,8 @@ export default function App() {
             <GalleryPage
               selectedPhoto={selectedPhoto}
               setSelectedPhoto={setSelectedPhoto}
+              selectedAlbumId={selectedAlbumId}
+              setSelectedAlbumId={setSelectedAlbumId}
             />
           </div>
         )}

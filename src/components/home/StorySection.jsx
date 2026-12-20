@@ -18,7 +18,9 @@ export default function StorySection({ onReadFullStory, onNavigate, slides, stor
     '«دَمی برای زیستن» دورهمی‌ای صمیمی و عمیق است که در آن با کمکِ شعر و ادبیات، برای لمسِ لحظه‌ای زندگی در آشوبِ روزمرگی مجالی می‌سازیم.';
   const image = story?.image || siteConfig.storyImage || '/tea-illustration.jpg';
   const buttonLabel = story?.buttonLabel || siteConfig.storyButtonLabel || 'داستان دمی برای زیستن';
-  const items = (resolvedSlides || []).filter((slide) => slide && slide.image);
+  const items = (resolvedSlides || []).filter(
+    (slide) => slide && slide.image && slide.enabled !== false
+  );
 
   const trackRef = useRef(null);
   const dragRef = useRef({
@@ -52,7 +54,7 @@ export default function StorySection({ onReadFullStory, onNavigate, slides, stor
       return;
     }
     const view = href.replace(/^\//, '').replace(/\/$/, '');
-    if (onNavigate && PAGE_VIEWS.includes(view)) {
+    if (onNavigate && (PAGE_VIEWS.includes(view) || /^gallery:[a-zA-Z0-9_-]{1,48}$/.test(view))) {
       event.preventDefault();
       onNavigate(view);
     }
@@ -162,39 +164,61 @@ export default function StorySection({ onReadFullStory, onNavigate, slides, stor
             >
               {items.map((slide) => {
                 const external = isExternal(slide.href);
+                const hasLink = Boolean(slide.href);
+                const cardClass =
+                  'group relative shrink-0 snap-start focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-t-[999px] w-[calc((100%-1rem)/2)] sm:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-3.5rem)/3)]';
+                const inner = (
+                  <div className="relative aspect-[354/431] pointer-events-none">
+                    <img
+                      src={slide.image}
+                      alt=""
+                      loading="lazy"
+                      draggable={false}
+                      className="absolute inset-0 h-full w-full object-cover rounded-t-[999px]"
+                    />
+                    <div className="absolute inset-x-[8px] bottom-[11px] z-[1] flex items-center gap-2 px-1">
+                      <span className="h-px flex-1 bg-[#dce6b8]/70" />
+                      <span className="shrink-0 bg-[#7f9a42] text-[#f4e7c4] text-center text-sm sm:text-base font-semibold py-1.5 px-3 min-w-[58%]">
+                        {slide.label}
+                      </span>
+                      <span className="h-px flex-1 bg-[#dce6b8]/70" />
+                    </div>
+                    <img
+                      src="/arch-frame.png"
+                      alt=""
+                      draggable={false}
+                      className="absolute inset-0 h-full w-full select-none"
+                    />
+                  </div>
+                );
+
+                if (!hasLink) {
+                  return (
+                    <div
+                      key={slide.id}
+                      data-story-card
+                      className={cardClass}
+                      aria-label={slide.label || undefined}
+                    >
+                      {inner}
+                    </div>
+                  );
+                }
+
+                const isAlbumLink = /^gallery:[a-zA-Z0-9_-]{1,48}$/.test(slide.href || '');
                 return (
                   <a
                     key={slide.id}
                     data-story-card
-                    href={slide.href || undefined}
+                    href={isAlbumLink ? '#gallery' : slide.href}
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noreferrer' : undefined}
                     onClick={(event) => openSlide(event, slide.href)}
                     draggable={false}
-                    className="group relative shrink-0 snap-start focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-t-[999px] w-[calc((100%-1rem)/2)] sm:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-3.5rem)/3)]"
+                    className={cardClass}
                     aria-label={slide.label || 'مشاهده'}
                   >
-                    <div className="relative aspect-[354/431] pointer-events-none">
-                      <img
-                        src={slide.image}
-                        alt=""
-                        draggable={false}
-                        className="absolute inset-0 h-full w-full object-cover rounded-t-[999px]"
-                      />
-                      <div className="absolute inset-x-[8px] bottom-[11px] z-[1] flex items-center gap-2 px-1">
-                        <span className="h-px flex-1 bg-[#dce6b8]/70" />
-                        <span className="shrink-0 bg-[#7f9a42] text-[#f4e7c4] text-center text-sm sm:text-base font-semibold py-1.5 px-3 min-w-[58%]">
-                          {slide.label}
-                        </span>
-                        <span className="h-px flex-1 bg-[#dce6b8]/70" />
-                      </div>
-                      <img
-                        src="/arch-frame.png"
-                        alt=""
-                        draggable={false}
-                        className="absolute inset-0 h-full w-full select-none"
-                      />
-                    </div>
+                    {inner}
                   </a>
                 );
               })}

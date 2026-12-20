@@ -3,6 +3,8 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  Eye,
+  EyeOff,
   ImagePlus,
   LogOut,
   Music,
@@ -17,11 +19,19 @@ const INPUT_CLASS =
   'w-full px-3 py-2 rounded-xl border border-[#E7E3D8] bg-white text-sm text-navy-900 focus:outline-none focus:border-olive-600';
 const TABS = [
   { id: 'site', label: 'سایت' },
+  { id: 'stories', label: 'استوری‌ها' },
   { id: 'event', label: 'دورهمی‌ها' },
   { id: 'story', label: 'متن‌ها' },
   { id: 'team', label: 'تیم' },
   { id: 'gallery', label: 'گالری' },
   { id: 'music', label: 'موزیک' },
+];
+const MAX_STORY_SLIDES = 20;
+const INTERNAL_STORY_PAGES = [
+  { value: 'home', label: 'صفحه اصلی' },
+  { value: 'about', label: 'درباره ما' },
+  { value: 'meetup', label: 'دورهمی‌ها' },
+  { value: 'gallery', label: 'گالری' },
 ];
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
 
@@ -195,7 +205,17 @@ function cloneDraft(raw) {
           },
         },
     tracks,
-    storySlides: Array.isArray(source.storySlides) ? source.storySlides : [],
+    storySlides: Array.isArray(source.storySlides)
+      ? source.storySlides
+          .filter((slide) => slide && typeof slide === 'object')
+          .map((slide, index) => ({
+            id: slide.id || `slide-${index + 1}`,
+            label: slide.label || '',
+            image: slide.image || '',
+            href: slide.href || '',
+            enabled: slide.enabled !== false,
+          }))
+      : [],
   });
 }
 
@@ -210,13 +230,14 @@ function syncMusicUrl(draft) {
   };
 }
 
-function Field({ label, value, onChange, textarea, dir, hint, type = 'text' }) {
+function Field({ label, value, onChange, textarea, dir, hint, type = 'text', maxLength }) {
   return (
     <label className="block space-y-1.5">
       <span className="text-xs font-semibold text-navy-800">{label}</span>
       {textarea ? (
         <textarea
           rows={4}
+          maxLength={maxLength}
           className={`${INPUT_CLASS} resize-y leading-7`}
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
@@ -225,6 +246,7 @@ function Field({ label, value, onChange, textarea, dir, hint, type = 'text' }) {
         <input
           type={type}
           dir={dir}
+          maxLength={maxLength}
           className={INPUT_CLASS}
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
@@ -356,6 +378,317 @@ function AuthForm({ mode, onDone }) {
         </button>
       </form>
     </main>
+  );
+}
+
+function isInternalStoryHref(href = '') {
+  const clean = (href || '').trim();
+  return (
+    INTERNAL_STORY_PAGES.some((page) => page.value === clean) ||
+    /^gallery:[a-zA-Z0-9_-]{1,48}$/.test(clean)
+  );
+}
+
+function getStoryLinkMode(href = '') {
+  const clean = (href || '').trim();
+  if (!clean) return 'none';
+  if (isInternalStoryHref(clean)) return 'internal';
+  return 'external';
+}
+
+function StoriesTab({ draft, setDraft, token, onUploaded, onRelease }) {
+  const slides = draft.storySlides || [];
+  const albums = draft.meetupAlbums || [];
+  const activeCount = slides.filter((slide) => slide.enabled !== false).length;
+
+  const patchSlide = (index, patch) => {
+    setDraft((prev) => {
+      const next = (prev.storySlides || []).slice();
+      next[index] = { ...next[index], ...patch };
+      return { ...prev, storySlides: next };
+    });
+  };
+
+  const addSlide = () => {
+    setDraft((prev) => {
+      const current = prev.storySlides || [];
+      if (current.length >= MAX_STORY_SLIDES) return prev;
+      return {
+        ...prev,
+        storySlides: [
+          ...current,
+          {
+            id: newId('slide'),
+            label: '',
+            image: '',
+            href: '',
+            enabled: true,
+          },
+        ],
+      };
+    });
+  };
+
+  const removeSlide = (index) => {
+    setDraft((prev) => {
+      const current = prev.storySlides || [];
+      const removed = current[index];
+      if (removed?.image) onRelease?.(removed.image);
+      return {
+        ...prev,
+        storySlides: current.filter((_, i) => i !== index),
+      };
+    });
+  };
+
+  const moveSlide = (index, delta) => {
+    setDraft((prev) => ({
+      ...prev,
+      storySlides: reorder(prev.storySlides || [], index, delta),
+    }));
+  };
+
+  const changeLinkMode = (index, slide, mode) => {
+    if (mode === 'none') {
+      patchSlide(index, { href: '' });
+      return;
+    }
+    if (mode === 'internal') {
+      const isInternal = isInternalStoryHref(slide.href);
+      patchSlide(index, { href: isInternal ? slide.href : 'gallery' });
+      return;
+    }
+    const isInternal = isInternalStoryHref(slide.href);
+    patchSlide(index, { href: isInternal ? '' : slide.href || 'https://' });
+  };
+
+  return (
+    <section className="bg-white border border-[#E7E3D8] rounded-3xl p-5 sm:p-6 space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h2 className="font-bold">استوری‌های صفحه اصلی</h2>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#FAF7F0] border border-[#E7E3D8] text-[11px] text-[#5F6B7A]">
+              {slides.length} از {MAX_STORY_SLIDES} استوری • {activeCount} فعال
+            </span>
+          </div>
+          <p className="text-xs text-[#707A65] leading-6">
+            عکس، برچسب، لینک کلیک و ترتیب استوری‌ها را مدیریت کنید. استوری‌های مخفی حذف نمی‌شوند و فقط در سایت نمایش داده نمی‌شوند.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={addSlide}
+          disabled={slides.length >= MAX_STORY_SLIDES}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-olive-700 text-white text-sm font-semibold hover:bg-olive-800 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+        >
+          <Plus size={15} />
+          افزودن استوری
+        </button>
+      </div>
+
+      {slides.length === 0 && (
+        <p className="text-sm text-[#707A65] bg-[#FAF7F0] border border-dashed border-[#E7E3D8] rounded-2xl px-4 py-6 text-center">
+          هنوز استوری‌ای ثبت نشده. با دکمه «افزودن استوری» شروع کنید.
+        </p>
+      )}
+
+      {slides.map((slide, index) => {
+        const isEnabled = slide.enabled !== false;
+        const linkMode = getStoryLinkMode(slide.href);
+        const isAlbumTarget = (slide.href || '').startsWith('gallery:');
+        const targetAlbumId = isAlbumTarget ? slide.href.slice('gallery:'.length) : '';
+        const targetAlbum = isAlbumTarget
+          ? albums.find((album) => album.id === targetAlbumId)
+          : null;
+        const internalLabel = isAlbumTarget
+          ? targetAlbum
+            ? `آلبوم: ${targetAlbum.shortTitle || targetAlbum.title}`
+            : `آلبوم ناموجود (${targetAlbumId})`
+          : INTERNAL_STORY_PAGES.find((p) => p.value === slide.href)?.label;
+
+        return (
+          <article
+            key={slide.id}
+            className={`rounded-2xl border p-4 sm:p-5 space-y-4 transition-opacity ${
+              isEnabled
+                ? 'border-[#E7E3D8] bg-[#FAF7F0]/70'
+                : 'border-dashed border-[#CFC9BA] bg-[#F5F2EB]/60 opacity-80'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <p className="text-sm font-bold text-olive-800 truncate">
+                  استوری {index + 1}
+                  {slide.label ? ` — ${slide.label}` : ''}
+                </p>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+                    isEnabled
+                      ? 'bg-olive-100 text-olive-800'
+                      : 'bg-stone-200 text-stone-700'
+                  }`}
+                >
+                  {isEnabled ? 'فعال' : 'مخفی'}
+                </span>
+              </div>
+              <div className="flex items-center gap-1 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => patchSlide(index, { enabled: !isEnabled })}
+                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                    isEnabled
+                      ? 'bg-white text-navy-800 border-[#E7E3D8] hover:bg-[#F4EFE6]'
+                      : 'bg-olive-700 text-white border-olive-700 hover:bg-olive-800'
+                  }`}
+                  aria-label={isEnabled ? 'مخفی کردن استوری' : 'نمایش استوری'}
+                >
+                  {isEnabled ? <EyeOff size={13} /> : <Eye size={13} />}
+                  {isEnabled ? 'مخفی کردن' : 'نمایش'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveSlide(index, -1)}
+                  disabled={index === 0}
+                  aria-label="بالا"
+                  className="p-1.5 rounded-full hover:bg-white disabled:opacity-30"
+                >
+                  <ChevronUp size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveSlide(index, 1)}
+                  disabled={index === slides.length - 1}
+                  aria-label="پایین"
+                  className="p-1.5 rounded-full hover:bg-white disabled:opacity-30"
+                >
+                  <ChevronDown size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeSlide(index)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100"
+                >
+                  <Trash2 size={13} />
+                  حذف
+                </button>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 items-start">
+              <ImageField
+                label="عکس استوری"
+                value={slide.image || ''}
+                token={token}
+                onUploaded={onUploaded}
+                onRelease={onRelease}
+                onChange={(url) => patchSlide(index, { image: url })}
+              />
+              <Field
+                label="برچسب پایین قاب"
+                value={slide.label || ''}
+                maxLength={40}
+                onChange={(v) => patchSlide(index, { label: v })}
+                hint={`${(slide.label || '').length} / ۴۰ کاراکتر — مثلاً: دورهمی نهم`}
+              />
+            </div>
+
+            <div className="pt-3 border-t border-[#E7E3D8] grid sm:grid-cols-3 gap-3 items-end">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-navy-800">نوع مقصد کلیک</span>
+                <select
+                  className={INPUT_CLASS}
+                  value={linkMode}
+                  onChange={(e) => changeLinkMode(index, slide, e.target.value)}
+                >
+                  <option value="external">لینک خارجی (https://)</option>
+                  <option value="internal">صفحه داخلی سایت</option>
+                  <option value="none">بدون لینک</option>
+                </select>
+              </label>
+
+              {linkMode === 'internal' && (
+                <label className="block space-y-1.5 sm:col-span-2">
+                  <span className="text-xs font-semibold text-navy-800">صفحه یا آلبوم مقصد</span>
+                  <select
+                    className={INPUT_CLASS}
+                    value={slide.href || 'gallery'}
+                    onChange={(e) => patchSlide(index, { href: e.target.value })}
+                  >
+                    <optgroup label="صفحات سایت">
+                      {INTERNAL_STORY_PAGES.map((page) => (
+                        <option key={page.value} value={page.value}>
+                          {page.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    {albums.length > 0 && (
+                      <optgroup label="آلبوم‌های گالری">
+                        {albums.map((album) => (
+                          <option key={album.id} value={`gallery:${album.id}`}>
+                            {album.shortTitle || album.title || album.id}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {isAlbumTarget && !targetAlbum && (
+                      <option value={slide.href}>آلبوم ناموجود ({targetAlbumId})</option>
+                    )}
+                  </select>
+                </label>
+              )}
+
+              {linkMode === 'external' && (
+                <div className="sm:col-span-2 flex items-end gap-2">
+                  <div className="flex-1 min-w-0">
+                    <Field
+                      label="آدرس لینک"
+                      value={slide.href || ''}
+                      onChange={(v) => patchSlide(index, { href: v })}
+                      dir="ltr"
+                      hint="با https:// شروع شود (مثلاً لینک پست اینستاگرام)."
+                    />
+                  </div>
+                  {/^https:\/\/\S+/i.test((slide.href || '').trim()) && (
+                    <a
+                      href={slide.href.trim()}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mb-[26px] inline-flex items-center justify-center p-2.5 rounded-xl border border-[#E7E3D8] bg-white text-navy-800 hover:bg-[#F4EFE6] shrink-0"
+                      title="تست لینک در تب جدید"
+                    >
+                      <ExternalLink size={15} />
+                    </a>
+                  )}
+                </div>
+              )}
+
+              {linkMode === 'none' && (
+                <p className="sm:col-span-2 text-xs text-[#8C9681] pb-2.5">
+                  با کلیک روی این استوری کاربر به صفحه‌ای هدایت نمی‌شود.
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-xl bg-white/80 border border-[#E7E3D8] px-3 py-2 flex items-center justify-between gap-3 text-[11px] text-[#5F6B7A]">
+              <span className="truncate">
+                مقصد:{' '}
+                {linkMode === 'none'
+                  ? 'بدون لینک'
+                  : linkMode === 'internal'
+                  ? `صفحه داخلی (${internalLabel || slide.href})`
+                  : slide.href || 'آدرس وارد نشده'}
+              </span>
+              {!slide.image && (
+                <span className="text-amber-700 font-semibold shrink-0">
+                  بدون عکس در سایت دیده نمی‌شود
+                </span>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </section>
   );
 }
 
@@ -1539,6 +1872,15 @@ export default function AdminApp() {
           </section>
         )}
 
+        {tab === 'stories' && (
+          <StoriesTab
+            draft={draft}
+            setDraft={setDraft}
+            token={token}
+            onUploaded={markUploaded}
+            onRelease={releaseUpload}
+          />
+        )}
         {tab === 'event' && (
           <EventTab
             draft={draft}
