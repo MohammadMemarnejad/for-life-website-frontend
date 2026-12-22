@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, MapPin, Sparkles, Send, CheckCircle2, Loader2 } from 'lucide-react';
+import { Calendar, Clock, MapPin, Sparkles, Send, CheckCircle2, Loader2, Users, CalendarCheck } from 'lucide-react';
 import { useContent } from '../../context/ContentContext';
 
 export default function MeetupSection() {
@@ -12,8 +12,14 @@ export default function MeetupSection() {
     contact: '',
   });
 
+  const eventStatus = upcomingEvent.status || 'open';
+  const isFull = eventStatus === 'full';
+  const isCompleted = eventStatus === 'completed';
+  const isRegistrationOpen = eventStatus === 'open';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!isRegistrationOpen) return;
     if (!formData.name || !formData.contact) return;
 
        setIsSubmitting(true);
@@ -162,16 +168,50 @@ export default function MeetupSection() {
 
           {/* Left Column: Hospitality & Registration Readiness Info */}
           <div className="lg:col-span-6 h-full bg-white/80 rounded-3xl border border-[#E7E3D8] p-8 sm:p-10 shadow-sm flex flex-col min-h-[460px]">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between gap-2 mb-6">
               <h4 className="text-xl font-bold text-[#222D42]">
                 حضور در این دورهمی
               </h4>
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                ورود برای عموم علاقه‌مندان آزاد است
-              </span>
+              {isFull ? (
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  ظرفیت تکمیل شده
+                </span>
+              ) : isCompleted ? (
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">
+                  برگزار شده
+                </span>
+              ) : (
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  ورود برای عموم علاقه‌مندان آزاد است
+                </span>
+              )}
             </div>
 
-            {interestSubmitted ? (
+            {isFull ? (
+              <div className="flex-1 flex items-center">
+                <div className="w-full p-6 bg-amber-50/80 border border-amber-200 rounded-2xl text-center space-y-3 fade-in">
+                  <Users size={36} className="text-amber-700 mx-auto" />
+                  <h5 className="text-base font-bold text-amber-900">
+                    ظرفیت این دورهمی تکمیل شده است
+                  </h5>
+                  <p className="text-xs text-amber-800/90 leading-relaxed">
+                    در حال حاضر امکان ثبت‌نام جدید برای این قرار وجود ندارد. خوشحال می‌شویم در دورهمی‌های بعدی همراه ما باشید.
+                  </p>
+                </div>
+              </div>
+            ) : isCompleted ? (
+              <div className="flex-1 flex items-center">
+                <div className="w-full p-6 bg-stone-50 border border-stone-200 rounded-2xl text-center space-y-3 fade-in">
+                  <CalendarCheck size={36} className="text-stone-600 mx-auto" />
+                  <h5 className="text-base font-bold text-stone-800">
+                    این دورهمی برگزار شده است
+                  </h5>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    مهلت ثبت‌نام برای این رویداد به پایان رسیده است. ممنون از همراهی شما و به امید دیدار در قرارهای آینده.
+                  </p>
+                </div>
+              </div>
+            ) : interestSubmitted ? (
               <div className="flex-1 flex items-center">
                 <div className="w-full p-6 bg-olive-50 border border-olive-200 rounded-2xl text-center space-y-3 fade-in">
                   <CheckCircle2 size={36} className="text-olive-700 mx-auto" />
